@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Associates Link Generator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --brand: #6d28d9;
+      --brand-2: #4f46e5;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --error: #dc2626;
+      --success: #16a34a;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text);
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      padding: 40px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--brand-2), var(--brand));
+      margin-bottom: 16px;
+      font-size: 28px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 15px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      color: var(--text);
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--brand-2);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    input.invalid {
+      border-color: var(--error);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand-2), var(--brand));
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(109, 40, 217, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .error-msg {
+      display: none;
+      background: #fef2f2;
+      color: var(--error);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.9rem;
+      margin-top: 16px;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .result.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .result-box {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .result-link {
+      flex: 1;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      word-break: break-all;
+      color: var(--brand-2);
+      user-select: all;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 0 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--brand-2);
+      background: #fff;
+      border: 2px solid var(--brand-2);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: var(--brand-2);
+      color: #fff;
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .meta {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .meta strong {
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 28px 22px; }
+      h1 { font-size: 1.35rem; }
+      .result-box { flex-direction: column; }
+      .copy-btn { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <div class="logo">🔗</div>
+      <h1>Amazon Associates Link Generator</h1>
+      <p class="subtitle">Wandle Amazon-Produktlinks in deine Affiliate-Links um</p>
+    </div>
+
+    <div class="field">
+      <label for="productUrl">Amazon-Produktlink</label>
+      <input
+        type="text"
+        id="productUrl"
+        placeholder="https://www.amazon.de/dp/B08N5WRWNW"
+        autocomplete="off"
+      />
+      <p class="hint">Füge einen beliebigen amazon.de Produktlink ein.</p>
+    </div>
+
+    <div class="field">
+      <label for="associateId">Associates-ID (Tracking-ID)</label>
+      <input type="text" id="associateId" value="pepe1904-21" autocomplete="off" />
+      <p class="hint">Deine Amazon Partner-ID. Änderbar bei Bedarf.</p>
+    </div>
+
+    <button class="btn" id="generateBtn">Link generieren</button>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="result" id="result">
+      <div class="result-label">Dein Associates Link</div>
+      <div class="result-box">
+        <div class="result-link" id="resultLink"></div>
+        <button class="copy-btn" id="copyBtn">Kopieren</button>
+      </div>
+      <div class="meta" id="metaInfo"></div>
+    </div>
+
+    <footer>Keine Daten werden gespeichert · Alles läuft in deinem Browser</footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var productInput = document.getElementById("productUrl");
+      var associateInput = document.getElementById("associateId");
+      var generateBtn = document.getElementById("generateBtn");
+      var errorMsg = document.getElementById("errorMsg");
+      var result = document.getElementById("result");
+      var resultLink = document.getElementById("resultLink");
+      var copyBtn = document.getElementById("copyBtn");
+      var metaInfo = document.getElementById("metaInfo");
+
+      // Extrahiert die 10-stellige Amazon-Produkt-ID (ASIN) aus einem Link.
+      function extractAsin(url) {
+        var patterns = [
+          /\/dp\/([A-Z0-9]{10})/i,
+          /\/gp\/product\/([A-Z0-9]{10})/i,
+          /\/gp\/aw\/d\/([A-Z0-9]{10})/i,
+          /\/product\/([A-Z0-9]{10})/i,
+          /\/ASIN\/([A-Z0-9]{10})/i,
+          /[?&]asin=([A-Z0-9]{10})/i
+        ];
+        for (var i = 0; i < patterns.length; i++) {
+          var m = url.match(patterns[i]);
+          if (m) return m[1].toUpperCase();
+        }
+        // Fallback: irgendeine freistehende 10-stellige ASIN im Pfad
+        var generic = url.match(/\/([A-Z0-9]{10})(?:[/?]|$)/i);
+        if (generic) return generic[1].toUpperCase();
+        return null;
+      }
+
+      // Prüft, ob die URL ein Amazon-Domain-Link ist.
+      function isAmazonUrl(url) {
+        try {
+          var u = new URL(url);
+          return /(^|\.)amazon\./i.test(u.hostname);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function normalizeUrl(raw) {
+        var trimmed = raw.trim();
+        if (!/^https?:\/\//i.test(trimmed)) {
+          trimmed = "https://" + trimmed;
+        }
+        return trimmed;
+      }
+
+      function showError(message) {
+        errorMsg.textContent = message;
+        errorMsg.classList.add("show");
+        result.classList.remove("show");
+        productInput.classList.add("invalid");
+      }
+
+      function clearError() {
+        errorMsg.classList.remove("show");
+        productInput.classList.remove("invalid");
+      }
+
+      function generate() {
+        clearError();
+
+        var raw = productInput.value;
+        var tag = associateInput.value.trim();
+
+        if (!raw.trim()) {
+          showError("Bitte gib einen Amazon-Produktlink ein.");
+          return;
+        }
+
+        if (!tag) {
+          showError("Bitte gib eine Associates-ID ein.");
+          associateInput.classList.add("invalid");
+          return;
+        }
+        associateInput.classList.remove("invalid");
+
+        var url = normalizeUrl(raw);
+
+        if (!isAmazonUrl(url)) {
+          showError("Ungültiger Link: Das ist kein gültiger Amazon-Link.");
+          return;
+        }
+
+        var asin = extractAsin(url);
+        if (!asin) {
+          showError(
+            "Produkt-ID konnte nicht gefunden werden. Bitte verwende einen direkten Produktlink (z. B. .../dp/B08N5WRWNW)."
+          );
+          return;
+        }
+
+        // Sauberen Kurz-Link mit Tag aufbauen.
+        var affiliateLink =
+          "https://www.amazon.de/dp/" +
+          asin +
+          "?tag=" +
+          encodeURIComponent(tag);
+
+        resultLink.textContent = affiliateLink;
+        metaInfo.innerHTML =
+          "Produkt-ID (ASIN): <strong>" +
+          asin +
+          "</strong> &nbsp;·&nbsp; Tracking-ID: <strong>" +
+          tag +
+          "</strong>";
+        result.classList.add("show");
+        resetCopyBtn();
+      }
+
+      function resetCopyBtn() {
+        copyBtn.textContent = "Kopieren";
+        copyBtn.classList.remove("copied");
+      }
+
+      function copyToClipboard() {
+        var text = resultLink.textContent;
+
+        function onSuccess() {
+          copyBtn.textContent = "✓ Kopiert!";
+          copyBtn.classList.add("copied");
+          setTimeout(resetCopyBtn, 2000);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+
+        function fallbackCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            onSuccess();
+          } catch (e) {
+            copyBtn.textContent = "Fehler";
+          }
+          document.body.removeChild(ta);
+        }
+      }
+
+      generateBtn.addEventListener("click", generate);
+      copyBtn.addEventListener("click", copyToClipboard);
+
+      productInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") generate();
+      });
+      associateInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") generate();
+      });
+      productInput.addEventListener("input", clearError);
+    })();
+  </script>
+</body>
+</html>
